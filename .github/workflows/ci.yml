@@ -3,6 +3,8 @@ name: Django CI/CD
 on:
   push:
     branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
 
 jobs:
   # Job 1: 코드 품질 검사 (Black, Isort, Mypy)
@@ -68,8 +70,12 @@ jobs:
     if: always() # 실패하더라도 알림 발송
     steps:
       - name: Discord Notification
-        uses: Ilshidur/action-discord@master
-        env:
-          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        uses: sarisia/actions-status-discord@v1
+        if: always()
         with:
-          args: 'The project {{ EVENT_PAYLOAD.repository.full_name }} build status is {{ JOB_STATUS }}!'
+          webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          status: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}
+          title: "Django Blog CI/CD"
+          description: "Build & Check finished."
+          color: 0x00ff00 # 성공 시 초록색 (기본값)
+          url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
