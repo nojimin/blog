@@ -3,6 +3,8 @@ name: Django CI/CD
 on:
   push:
     branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
 
 jobs:
   # Job 1: 코드 품질 검사 (Black, Isort, Mypy)
