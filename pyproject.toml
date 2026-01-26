@@ -1,0 +1,43 @@
+[project]
+name = "blog"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "jimin",email = "sh7606555@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "django (>=6.0.1,<7.0.0)",
+    "gunicorn (>=24.1.1,<25.0.0)",
+    "whitenoise (>=6.11.0,<7.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry.group.dev.dependencies]
+black = "^26.1.0"
+isort = "^7.0.0"
+mypy = "^1.19.1"
+django-stubs = "^5.2.9"
+types-requests = "^2.32.4.20260107"
+
+# black, isort, mypy 충동 방지
+[tool.black]
+line-length = 88
+target-version = ['py313']
+
+[tool.isort]
+profile = "black"
+line_length = 88
+
+[tool.mypy]
+python_version = "3.13"
+plugins = ["mypy_django_plugin.main"]
+strict_optional = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings"

@@ -1,0 +1,75 @@
+name: Django CI/CD
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  # Job 1: 코드 품질 검사 (Black, Isort, Mypy)
+  quality-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Poetry
+        uses: snok/install-poetry@v1
+        with:
+          virtualenvs-create: true
+          virtualenvs-in-project: true
+
+      - name: Install Dependencies
+        run: poetry install --no-interaction --no-root
+
+      - name: Run Isort (Import 정렬 검사)
+        run: poetry run isort . --check-only --profile black
+
+      - name: Run Black (포맷 검사)
+        run: poetry run black . --check
+
+      - name: Run Mypy (타입 검사)
+        run: poetry run mypy .
+
+  # Job 2: Docker 빌드 및 이미지 푸시 준비 (배포 전 검증 단계)
+  build-image:
+    needs: quality-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 실제로 Docker 이미지가 에러 없이 빌드되는지만 확인 (배포 X)
+      - name: Build Docker Image
+        run: docker build . --file Dockerfile --tag my-django-blog:latest
+
+      # (이후 작성) 나중에 AWS 배포를 위해 이미지를 저장소(GHCR/DockerHub)에 올리는 단계
+      # 지금은 주석 처리해두고, 나중에 EC2 생기면 주석을 풀어서 쓰세요.
+      # - name: Log in to GitHub Container Registry
+      #   uses: docker/login-action@v2
+      #   with:
+      #     registry: ghcr.io
+      #     username: ${{ github.actor }}
+      #     password: ${{ secrets.GITHUB_TOKEN }}
+
+      # - name: Push Docker Image
+      #   run: |
+      #     docker tag my-django-blog:latest ghcr.io/${{ github.repository }}/web:latest
+      #     docker push ghcr.io/${{ github.repository }}/web:latest
+
+  # Job 3: 결과 알림 (성공/실패 여부를 Discord로 전송)
+  notify:
+    needs: [quality-check, build-image]
+    runs-on: ubuntu-latest
+    if: always() # 실패하더라도 알림 발송
+    steps:
+      - name: Discord Notification
+        uses: Ilshidur/action-discord@master
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        with:
+          args: 'The project {{ EVENT_PAYLOAD.repository.full_name }} build status is {{ JOB_STATUS }}!'

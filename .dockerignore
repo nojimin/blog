@@ -1,0 +1,28 @@
+# 1. 버전 관리 데이터 (가장 중요 - 용량 큼)
+.git
+.gitignore
+
+# 2. 보안 관련 (비밀번호 등)
+.env
+local_settings.py
+
+# 3. 파이썬/Django 불필요 파일
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+
+# 4. 가상환경 (Docker 안에서 새로 설치하므로 제외)
+.venv
+venv
+env
+#poetry.lock  # (선택) lock 파일은 복사하는 게 좋으므로 지우지 않음(주석 처리)
+
+# 5. 정적 파일/미디어 (빌드 시 새로 생성하거나 볼륨으로 관리)
+staticfiles
+media
+db.sqlite3
+
+# 6. IDE 설정 파일
+.idea
+.vscode
